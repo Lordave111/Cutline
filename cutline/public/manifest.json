@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Cutline Creative Studio",
   "short_name": "Cutline",
-  "description": "Your mobile creative studio for background removal, photo editing and AI image creation.",
+  "description": "Edit photos and videos with AI in your browser.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#070a0d",
-  "theme_color": "#070a0d",
+  "background_color": "#f7f8fc",
+  "theme_color": "#5145cd",
   "categories": [
     "photo",
     "design",
@@ -29,10 +29,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Open Studio",
-      "short_name": "Studio",
-      "description": "Start editing an image",
-      "url": "/#studio",
+      "name": "Photo editor",
+      "short_name": "Photo",
+      "description": "Start editing a photo",
+      "url": "/photo-editor",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Video editor",
+      "short_name": "Video",
+      "description": "Open the video studio",
+      "url": "/video-editor",
       "icons": [
         {
           "src": "/icon.svg",
