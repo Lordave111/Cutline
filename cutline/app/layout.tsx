@@ -15,7 +15,7 @@ export const metadata:Metadata={
  robots:{index:true,follow:true},manifest:"/manifest.json",icons:{icon:"/icon.svg",apple:"/icon.svg"},
  appleWebApp:{capable:true,statusBarStyle:"black-translucent",title:"Cutline"}
 };
-export const viewport:Viewport={themeColor:"#f7f8fc",colorScheme:"light dark",width:"device-width",initialScale:1,viewportFit:"cover"};
+export const viewport:Viewport={themeColor:"#0B0D12",colorScheme:"dark",width:"device-width",initialScale:1,viewportFit:"cover"};
 export default function RootLayout({children}:{children:React.ReactNode}){
  return <ClerkProvider><html lang="en" className={inter.variable+" "+mono.variable}><body>{children}<Assistant/></body></html></ClerkProvider>;
 }
