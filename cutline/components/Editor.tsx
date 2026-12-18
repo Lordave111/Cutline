@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
 import {ArrowDown,ArrowUp,Download,Eye,EyeOff,Group,ImagePlus,Lock,Plus,Redo2,Square,Type,Undo2,Unlock,Trash2} from "lucide-react";
 import {type Adjustments,type BlendMode,type Layer,type PhotoProject,type ProjectAsset,BLEND_MODES,DEFAULT_ADJUSTMENTS,makeProject,newId,recordChange,undo,redo,updateLayer,removeLayer,moveLayer,saveProject,listProjects,loadProject,restoreHistoryIndex} from "@/lib/photo-engine";
 export type Bg={kind:"none"}|{kind:"color";color:string}|{kind:"gradient";color:string;color2:string}|{kind:"image";image:File};
@@ -37,9 +37,9 @@ export default function Editor({base,flat,bg}:Props){
  const [format,setFormat]=useState<"png"|"jpeg"|"webp">("png"),[quality,setQuality]=useState(.92);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();setDoc(p=>p?(e.shiftKey?redo(p):undo(p)):p);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();setDoc(p=>p?redo(p):p);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();void exportFile();}};window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);});
  if(!doc)return <div style={{padding:32,color:"#a3abbc"}}>Preparing photo engine…</div>;
- const box:React.CSSProperties={background:"#12151C",border:"1px solid #232836",borderRadius:12,padding:13,color:"#F2F4F8"};
- const button:React.CSSProperties={display:"inline-flex",alignItems:"center",gap:5,padding:"7px 9px",borderRadius:7,border:"1px solid #303747",background:"#181C26",color:"#d9deea",fontSize:12};
- const field:React.CSSProperties={display:"grid",gap:5,margin:"10px 0",fontSize:12,color:"#a3abbc"};
+ const box:CSSProperties={background:"#12151C",border:"1px solid #232836",borderRadius:12,padding:13,color:"#F2F4F8"};
+ const button:CSSProperties={display:"inline-flex",alignItems:"center",gap:5,padding:"7px 9px",borderRadius:7,border:"1px solid #303747",background:"#181C26",color:"#d9deea",fontSize:12};
+ const field:CSSProperties={display:"grid",gap:5,margin:"10px 0",fontSize:12,color:"#a3abbc"};
  const range=(label:string,key:keyof Adjustments,min:number,max:number,step=1)=><label style={field}>{label}<input type="range" min={min} max={max} step={step} value={doc.adjustments[key]} onChange={e=>setAdjustment(key,Number(e.target.value))}/><span>{doc.adjustments[key]}</span></label>;
  return <div className="photo-engine" style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) 300px",gap:12,minHeight:680}}>
  <section style={{display:"grid",gridTemplateRows:"auto minmax(430px,1fr)",gap:10,minWidth:0}}>
