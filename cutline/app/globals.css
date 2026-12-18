@@ -1731,3 +1731,22 @@ input::placeholder,textarea::placeholder{color:#7C869B!important}
   .assistant-panel{right:8px!important;bottom:72px!important;width:calc(100vw - 16px)!important}
   .assistant-launcher{right:14px!important;bottom:14px!important}
 }
+
+/* Final contrast, typography and neutral-thumbnail pass */
+svg{color:#A5B4FC!important}
+.button-primary svg,.nav-cta svg,.primary-action svg,.go svg,.assistant-launcher svg,
+.assistant-composer button svg{color:#fff!important}
+p{font-size:max(13px,1em)!important}
+small{font-size:13px!important}
+label,button,input,select,textarea,summary{font-size:max(13px,1em)!important}
+.welcome-art-card,.art-collage,.welcome-float,.quick-start-strip,.tool-launch-card,
+.ai-promo-section,.ai-promo-orbit,.workflow-step,.studio-locked-workspace,
+.studio-template-list>span{background:#12151C!important;background-image:none!important;border-color:#232836!important}
+.art-collage:before,.art-collage:after,.tool-launch-card:before,.welcome-orb,
+.ai-promo-orbit:before,.ai-promo-orbit:after{background:#181C26!important;background-image:none!important;box-shadow:none!important}
+.art-collage i,.art-collage b,.art-collage .art-corner{background:#181C26!important;color:#F2F4F8!important;text-shadow:none!important}
+.tone-mint,.tone-violet,.tone-blue,.tone-orange,.tone-pink,.tone-lime{--tool-color:#A5B4FC!important;--tool-glow:rgba(91,91,240,.14)!important}
+.tool-launch-card:hover{border-color:#5B5BF0!important}
+.assistant-edge-launcher,.assistant-floating-panel{display:none!important}
+.assistant-launcher{min-width:54px;min-height:54px;justify-content:center;padding:15px!important}
+.assistant-launcher span{font-size:13px!important}
