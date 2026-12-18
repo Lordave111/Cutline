@@ -1736,9 +1736,9 @@ input::placeholder,textarea::placeholder{color:#7C869B!important}
 svg{color:#A5B4FC!important}
 .button-primary svg,.nav-cta svg,.primary-action svg,.go svg,.assistant-launcher svg,
 .assistant-composer button svg{color:#fff!important}
-p{font-size:max(13px,1em)!important}
+p{font-size:max(13px,.875em)!important}
 small{font-size:13px!important}
-label,button,input,select,textarea,summary{font-size:max(13px,1em)!important}
+label,button,input,select,textarea,summary{font-size:max(13px,.8125em)!important}
 .welcome-art-card,.art-collage,.welcome-float,.quick-start-strip,.tool-launch-card,
 .ai-promo-section,.ai-promo-orbit,.workflow-step,.studio-locked-workspace,
 .studio-template-list>span{background:#12151C!important;background-image:none!important;border-color:#232836!important}
