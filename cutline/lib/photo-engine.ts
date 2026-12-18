@@ -46,6 +46,7 @@ export function redo(project:PhotoProject):PhotoProject{
  if(project.historyIndex>=project.history.length)return project;
  return applyHistory(project,project.history[project.historyIndex],"after");
 }
+export function restoreHistoryIndex(project:PhotoProject,index:number):PhotoProject{let next=project;const target=Math.max(0,Math.min(index,project.history.length));while(next.historyIndex>target)next=undo(next);while(next.historyIndex<target)next=redo(next);return next;}
 export function updateLayer(layers:Layer[],id:string,update:(layer:Layer)=>Layer):Layer[]{
  return layers.map(layer=>layer.id===id?update(layer):layer.type==="group"?{...layer,children:updateLayer(layer.children,id,update)}:layer);
 }
