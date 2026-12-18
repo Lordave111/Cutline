@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SignInButton, useAuth } from "@clerk/nextjs";
 import { COST } from "../lib/pricing";
 import Editor, { type Bg } from "./Editor";
-import Assistant from "./Assistant";
 
 const MAX_SIDE = 1800;
 type Mode = "cutout" | "color" | "gradient" | "image" | "ai";
@@ -166,7 +165,7 @@ export default function Studio() {
       <div className="sample-entry">
         <div><b>Want to try Cutline first?</b><small>Explore the editor with a sample photo.</small></div>
         <div className="sample-entry-grid">
-          <button type="button" onClick={() => void useSample("https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&auto=format&fit=crop&q=85", "portrait-sample")}><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&auto=format&fit=crop&q=70" alt="" /><span>Portrait</span></button>
+          <button type="button" onClick={() => void useSample("https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&auto=format&fit=crop&q=85", "portrait-sample")}><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=320&auto=format&fit=crop&q=75" loading="lazy" decoding="async" alt="Sample photo" /><span>Portrait</span></button>
           <button type="button" onClick={() => void useSample("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200&auto=format&fit=crop&q=85", "landscape-sample")}><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=160&auto=format&fit=crop&q=70" alt="" /><span>Landscape</span></button>
           <button type="button" onClick={() => void useSample("https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&auto=format&fit=crop&q=85", "product-sample")}><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=160&auto=format&fit=crop&q=70" alt="" /><span>Product</span></button>
         </div>
@@ -229,15 +228,7 @@ export default function Studio() {
       {error && <p className="err" role="alert">{error}</p>}
 
       {preview && !base && <figure><figcaption>INPUT</figcaption><img src={preview} alt="Original" /></figure>}
-      {file && base ? <div className="studio-editor-ready"><div className="studio-editor-heading"><div><span className="tool-kicker">PHOTO STUDIO / WORKSPACE</span><h3>Your editing workspace</h3><p>All tools are ready. Changes update the canvas as you work.</p></div><span className="studio-active-status"><i /> ACTIVE</span></div><Editor base={base} flat={editorFlat} bg={bg} /></div> : <div className="studio-locked-workspace" aria-disabled="true"><div className="studio-locked-heading"><span className="tool-kicker">PHOTO STUDIO / WORKSPACE</span><span className="studio-locked-status">LOCKED · NO PHOTO</span></div><h3>Your creative tools, all in one place.</h3><p>Upload a photo to activate the canvas and unlock every editing function.</p><div className="studio-locked-tools"><span>✧ Enhance</span><span>▣ Crop &amp; transform</span><span>◌ Retouch &amp; blur</span><span>T Text &amp; layers</span><span>✦ AI editing</span><span>◈ Filters &amp; colour</span><span>▧ Backgrounds</span><span>↗ Export</span></div><div className="studio-template-preview"><div className="studio-template-title"><b>Design templates</b><small>Ready-made layouts · activate when a photo is uploaded</small></div><div className="studio-template-list"><span><i className="template-swatch swatch-product"/>Product feature</span><span><i className="template-swatch swatch-social"/>Social story</span><span><i className="template-swatch swatch-sale"/>Sale announcement</span><span><i className="template-swatch swatch-editorial"/>Editorial cover</span></div></div></div>}
-      {isSignedIn ? <Assistant /> : (
-        <div className="ai-assistant">
-          <p className="tag">YOUR CREATIVE COPILOT</p>
-          <h2>Cutline AI</h2>
-          <p className="mute">Sign in to chat with your AI photo-editing assistant.</p>
-          <SignInButton mode="modal"><button className="go">Sign in to use AI</button></SignInButton>
-        </div>
-      )}
+      {file && base ? <div className="studio-editor-ready"><div className="studio-editor-heading"><div><span className="tool-kicker">PHOTO STUDIO / WORKSPACE</span><h3>Your editing workspace</h3><p>All tools are ready. Changes update the canvas as you work.</p></div><span className="studio-active-status"><i /> ACTIVE</span></div><Editor base={base} flat={editorFlat} bg={bg} /></div> : <div className="photo-editor-shell"><div className="photo-editor-toolbar"><div><b>Untitled design</b><span>Upload a photo to activate your editing tools.</span></div><span className="editor-status-pill">Waiting for photo</span></div><div className="photo-editor-layout"><aside className="photo-tool-rail" aria-label="Photo tools"><b>TOOLS</b>{["Adjust","Retouch","Crop","Background","Text","Filters","Layers","Export"].map(tool=><button key={tool} type="button" disabled><span aria-hidden="true">{tool==="Adjust"?"◐":tool==="Retouch"?"✧":tool==="Crop"?"⌗":tool==="Background"?"▧":tool==="Text"?"T":tool==="Filters"?"◉":tool==="Layers"?"▤":"↗"}</span>{tool}</button>)}</aside><div className="photo-canvas-stage"><div className="photo-empty-card"><span className="photo-upload-icon">↑</span><h3>Your canvas is ready</h3><p>Drop a photo here, or use the upload button above to begin editing.</p><label className="button button-primary">Choose a photo<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>{void pick(e.target.files?.[0]);e.currentTarget.value="";}}/></label><small>JPG, PNG or WebP · Up to 20 MB</small></div></div><aside className="photo-properties"><b>PROPERTIES</b><h4>Nothing selected</h4><p>Upload a photo to see adjustment controls, layer settings and export options here.</p><div className="property-skeleton"><i/><i/><i/><i/></div></aside></div></div>}
     </section>
   );
 }
