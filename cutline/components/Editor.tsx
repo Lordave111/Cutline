@@ -15,6 +15,7 @@ type S = {
   warmth: number; tint: number; fade: number; blur: number;
   cropLeft: number; cropTop: number; cropWidth: number; cropHeight: number;
   hue: number; grain: number; grayscale: number; sepia: number; invert: number;
+  exposure: number; highlights: number; shadows: number; whites: number; blacks: number; clarity: number;
   borderWidth: number; borderColor: string; flipY: boolean; photoTreatment: "normal" | "ink-circle" | "photo-collage";
 };
 type MaskStroke = { points: { x: number; y: number }[]; size: number };
@@ -22,7 +23,7 @@ type PaintStroke = { points: { x: number; y: number }[]; size: number; color: st
 type Selection = { kind: "rect" | "lasso"; points: { x: number; y: number }[] };
 type DesignLayer = { id: string; name: string; kind: "text" | "shape" | "image"; text: string; color: string; x: number; y: number; size: number; opacity: number; visible: boolean; shape: "rect" | "circle"; src?: string; width?: number; height?: number; locked?: boolean; align?: CanvasTextAlign; fontFamily?: string; fontWeight?: number };
 type AdjustmentLayer = { id: string; name: string; enabled: boolean; opacity: number; brightness: number; contrast: number; saturation: number; hue: number; blur: number; blend: "source-over" | "multiply" | "screen" | "overlay" };
-type NumKey = "scale" | "rotate" | "offX" | "offY" | "shadow" | "bgBlur" | "brightness" | "contrast" | "saturation" | "quality" | "captionSize" | "captionY" | "vignette" | "warmth" | "tint" | "fade" | "blur" | "cropLeft" | "cropTop" | "cropWidth" | "cropHeight" | "hue" | "grain" | "grayscale" | "sepia" | "invert" | "borderWidth";
+type NumKey = "scale" | "rotate" | "offX" | "offY" | "shadow" | "bgBlur" | "brightness" | "contrast" | "saturation" | "quality" | "captionSize" | "captionY" | "vignette" | "warmth" | "tint" | "fade" | "blur" | "cropLeft" | "cropTop" | "cropWidth" | "cropHeight" | "hue" | "grain" | "grayscale" | "sepia" | "invert" | "borderWidth" | "exposure" | "highlights" | "shadows" | "whites" | "blacks" | "clarity";
 
 const DEFAULTS: S = {
   aspect: "orig", scale: 100, offX: 0, offY: 0, shadow: 0, bgBlur: 0,
@@ -32,6 +33,7 @@ const DEFAULTS: S = {
   warmth: 0, tint: 0, fade: 0, blur: 0,
   cropLeft: 0, cropTop: 0, cropWidth: 100, cropHeight: 100,
   hue: 0, grain: 0, grayscale: 0, sepia: 0, invert: 0,
+  exposure: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, clarity: 0,
   borderWidth: 0, borderColor: "#ffffff", flipY: false, photoTreatment: "normal",
 };
 
@@ -115,6 +117,35 @@ async function render(c: HTMLCanvasElement, base: Blob, flat: boolean, bg: Bg, s
     x.clearRect(0, 0, c.width, c.height);
     x.filter = `brightness(${s.brightness}%) contrast(${s.contrast}%) saturate(${s.saturation}%) sepia(${Math.max(0, s.warmth) / 100 + s.sepia / 100}) hue-rotate(${s.hue + s.tint * 1.2 + Math.min(0, s.warmth) * 0.8}deg) grayscale(${s.grayscale}%) invert(${s.invert}%) blur(${s.blur}px)`;
     x.drawImage(t, 0, 0); x.filter = "none";
+  }
+  // RAW-style tonal controls. These are applied to the rendered pixels, not CSS-only previews,
+  // so the exact same grade is included in project exports.
+  if (s.exposure || s.highlights || s.shadows || s.whites || s.blacks || s.clarity) {
+    const frame = x.getImageData(0, 0, c.width, c.height);
+    const pixels = frame.data;
+    const exposureGain = Math.pow(2, s.exposure);
+    const clamp = (v: number) => Math.max(0, Math.min(255, v));
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      const shadowMask = Math.pow(1 - lum, 2);
+      const highlightMask = Math.pow(lum, 2);
+      const whiteMask = Math.max(0, Math.min(1, (lum - 0.68) / 0.32));
+      const blackMask = Math.max(0, Math.min(1, (0.32 - lum) / 0.32));
+      const tone = (channel: number) => {
+        let value = channel * exposureGain;
+        value += (s.shadows * 1.15) * shadowMask;
+        value += (s.highlights * 1.15) * highlightMask;
+        value += (s.whites * 0.9) * whiteMask;
+        value += (s.blacks * 0.9) * blackMask;
+        // Mid-tone contrast gives a practical clarity control without creating halos.
+        const mid = Math.max(0, 1 - Math.abs(lum - 0.5) * 2);
+        value = (value - 127.5) * (1 + (s.clarity / 100) * mid * 0.42) + 127.5;
+        return clamp(value);
+      };
+      pixels[i] = tone(r); pixels[i + 1] = tone(g); pixels[i + 2] = tone(b);
+    }
+    x.putImageData(frame, 0, 0);
   }
   // Non-destructive adjustment layers: each pass is retained as editable project data.
   for (const adjustment of adjustments) {
@@ -1003,6 +1034,17 @@ export default function Editor({ base, flat, bg }: { base: Blob; flat: boolean; 
         {!flat && <details><summary>Subject positioning</summary><Range label="Scale" k="scale" min={40} max={160} /><Range label="Horizontal position" k="offX" min={-50} max={50} /><Range label="Vertical position" k="offY" min={-50} max={50} /><Range label="Drop shadow" k="shadow" min={0} max={100} /></details>}
         {bg.kind === "image" && <details><summary>Background controls</summary><Range label="Background blur" k="bgBlur" min={0} max={30} /></details>}
         <details><summary>Light &amp; colour</summary><div className="editor-tool-actions"><button type="button" className="go" onClick={autoEnhance}>✦ Auto enhance</button><button type="button" className="chip" onClick={() => applyPreset({ brightness: 100, contrast: 100, saturation: 100, warmth: 0, tint: 0, fade: 0, vignette: 0 })}>Reset colour</button></div><p className="editor-hint">Auto enhance analyses a small preview and applies a balanced starting grade. You can still adjust every setting below.</p><Range label="Exposure / brightness" k="brightness" min={50} max={150} /><Range label="Contrast" k="contrast" min={50} max={160} /><Range label="Saturation" k="saturation" min={0} max={200} /><Range label="Warmth" k="warmth" min={-50} max={100} /><Range label="Tint" k="tint" min={-60} max={60} /><Range label="Fade" k="fade" min={0} max={60} /><Range label="Soft focus" k="blur" min={0} max={5} step={0.5} /><Range label="Vignette" k="vignette" min={0} max={85} /></details>
+        <details className="pro-tone-panel" open>
+          <summary>Pro tonal controls <span className="history-count">RAW-style grade</span></summary>
+          <p className="editor-hint">Fine-tune exposure and tonal zones independently. These controls are baked into the live canvas and every export.</p>
+          <Range label="Exposure (stops)" k="exposure" min={-2} max={2} step={0.05} />
+          <Range label="Highlights" k="highlights" min={-100} max={100} />
+          <Range label="Shadows" k="shadows" min={-100} max={100} />
+          <Range label="Whites" k="whites" min={-100} max={100} />
+          <Range label="Blacks" k="blacks" min={-100} max={100} />
+          <Range label="Clarity · mid-tone contrast" k="clarity" min={-100} max={100} />
+          <button type="button" className="chip" onClick={() => applyPreset({ exposure: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0, clarity: 0 })}>Reset tonal controls</button>
+        </details>
         <details><summary>Precision crop</summary>
           <p className="editor-hint">Trim the image by adjusting the crop boundaries. These changes are included in export.</p>
           <Range label="Crop from left" k="cropLeft" min={0} max={100 - s.cropWidth} />
