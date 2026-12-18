@@ -8,7 +8,7 @@ export type ShapeLayer = LayerBase & { type:"shape"; shape:"rect"|"ellipse"; x:n
 export type AdjustmentLayer = LayerBase & { type:"adjustment"; adjustments:Partial<Adjustments> };
 export type GroupLayer = LayerBase & { type:"group"; children:Layer[] };
 export type Layer = ImageLayer | TextLayer | ShapeLayer | AdjustmentLayer | GroupLayer;
-export type HistoryEntry = { id:string; label:string; at:number; before:Layer[]; after:Layer[]; beforeAdjustments:Adjustments; afterAdjustments:Adjustments };
+export type HistoryEntry = { id:string; label:string; at:number; beforeOrder:string[]; afterOrder:string[]; beforeLayers:Record<string,Layer|null>; afterLayers:Record<string,Layer|null>; beforeAdjustments:Adjustments; afterAdjustments:Adjustments };
 export type PhotoProject = { id:string; version:1; name:string; width:number; height:number; layers:Layer[]; adjustments:Adjustments; history:HistoryEntry[]; historyIndex:number; updatedAt:number };
 export type ProjectAsset = { id:string; blob:Blob; mime:string; name:string };
 export const DEFAULT_ADJUSTMENTS:Adjustments = { exposure:0, brightness:100, contrast:100, saturation:100, temperature:0, tint:0, highlights:0, shadows:0, vibrance:0, vignette:0, grain:0 };
@@ -19,20 +19,32 @@ export function makeProject(name:string,width:number,height:number,assetId:strin
  return {id:newId(),version:1,name,width,height,layers:[image],adjustments:{...DEFAULT_ADJUSTMENTS},history:[],historyIndex:0,updatedAt:Date.now()};
 }
 export function cloneLayers(layers:Layer[]):Layer[]{return layers.map(layer=>({...layer,...(layer.type==="group"?{children:cloneLayers(layer.children)}:{})} as Layer));}
-export function recordChange(project:PhotoProject,label:string,beforeLayers:Layer[],beforeAdjustments:Adjustments):PhotoProject {
+function applyHistory(project:PhotoProject,entry:HistoryEntry,direction:"before"|"after"):PhotoProject{
+ const changes=direction==="before"?entry.beforeLayers:entry.afterLayers;
+ const order=direction==="before"?entry.beforeOrder:entry.afterOrder;
+ const map=new Map(project.layers.map(layer=>[layer.id,layer]));
+ for(const [id,layer] of Object.entries(changes)){if(layer)map.set(id,layer);else map.delete(id);}
+ const layers=order.map(id=>map.get(id)).filter((layer):layer is Layer=>Boolean(layer));
+ return {...project,layers,adjustments:{...(direction==="before"?entry.beforeAdjustments:entry.afterAdjustments)},historyIndex:direction==="before"?project.historyIndex-1:project.historyIndex+1,updatedAt:Date.now()};
+}
+export function recordChange(project:PhotoProject,label:string,before:PhotoProject):PhotoProject{
  const history=project.history.slice(0,project.historyIndex);
- history.push({id:newId(),label,at:Date.now(),before:cloneLayers(beforeLayers),after:cloneLayers(project.layers),beforeAdjustments:{...beforeAdjustments},afterAdjustments:{...project.adjustments}});
- return {...project,history:history.slice(-100),historyIndex:Math.min(history.length,100),updatedAt:Date.now()};
+ const beforeMap=new Map(before.layers.map(layer=>[layer.id,layer]));
+ const afterMap=new Map(project.layers.map(layer=>[layer.id,layer]));
+ const changedIds=new Set([...beforeMap.keys(),...afterMap.keys()]);
+ const beforeLayers:Record<string,Layer|null>={},afterLayers:Record<string,Layer|null>={};
+ for(const id of changedIds){const a=beforeMap.get(id),b=afterMap.get(id);if(JSON.stringify(a)===JSON.stringify(b))continue;beforeLayers[id]=a??null;afterLayers[id]=b??null;}
+ history.push({id:newId(),label,at:Date.now(),beforeOrder:before.layers.map(x=>x.id),afterOrder:project.layers.map(x=>x.id),beforeLayers,afterLayers,beforeAdjustments:{...before.adjustments},afterAdjustments:{...project.adjustments}});
+ const entries=history.slice(-100);
+ return {...project,history:entries,historyIndex:entries.length,updatedAt:Date.now()};
 }
-export function undo(project:PhotoProject):PhotoProject {
+export function undo(project:PhotoProject):PhotoProject{
  if(project.historyIndex<=0)return project;
- const entry=project.history[project.historyIndex-1];
- return {...project,layers:cloneLayers(entry.before),adjustments:{...entry.beforeAdjustments},historyIndex:project.historyIndex-1,updatedAt:Date.now()};
+ return applyHistory(project,project.history[project.historyIndex-1],"before");
 }
-export function redo(project:PhotoProject):PhotoProject {
+export function redo(project:PhotoProject):PhotoProject{
  if(project.historyIndex>=project.history.length)return project;
- const entry=project.history[project.historyIndex];
- return {...project,layers:cloneLayers(entry.after),adjustments:{...entry.afterAdjustments},historyIndex:project.historyIndex+1,updatedAt:Date.now()};
+ return applyHistory(project,project.history[project.historyIndex],"after");
 }
 export function updateLayer(layers:Layer[],id:string,update:(layer:Layer)=>Layer):Layer[]{
  return layers.map(layer=>layer.id===id?update(layer):layer.type==="group"?{...layer,children:updateLayer(layer.children,id,update)}:layer);
