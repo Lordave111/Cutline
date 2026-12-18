@@ -1,88 +1,14 @@
-"use client";
-
-import Studio from "@/components/Studio";
-import AppShell from "@/components/AppShell";
-import VideoStudioLauncher from "@/components/VideoStudioLauncher";
-import Assistant from "@/components/Assistant";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
-
-const projectTools = [
-  { icon: "◈", name: "Media", hint: "Import photos and video", target: "#media-tools" },
-  { icon: "✂", name: "Trim & split", hint: "Shape your clips", target: "#trim-tools" },
-  { icon: "♫", name: "Audio", hint: "Music and sound layers", target: "#audio-tools" },
-  { icon: "T", name: "Text & captions", hint: "Titles and subtitles", target: "#caption-tools" },
-  { icon: "◉", name: "Effects", hint: "Colour and visual looks", target: "#effect-tools" },
-  { icon: "✧", name: "Creative", hint: "Captions and ideas", target: "#ai-tools" },
-];
-
-export default function Home() {
-  return (
-    <main className="site-shell cutline-app reference-studio" id="top">
-      <AppShell />
-      <aside className="studio-rail" aria-label="Workspace navigation">
-        <a className="rail-brand" href="#top" aria-label="Cutline home"><span>c</span></a>
-        <nav>
-          <a href="#top" className="rail-link"><i>⌂</i><span>Home</span></a>
-          <a href="#project" className="rail-link selected"><i>▣</i><span>Projects</span></a>
-          <a href="#templates" className="rail-link"><i>✦</i><span>Templates</span></a>
-          <a href="#text-tools" className="rail-link"><i>T</i><span>Text</span></a>
-          <a href="#effect-tools" className="rail-link"><i>◉</i><span>Effects</span></a>
-          <a href="#audio-tools" className="rail-link"><i>♫</i><span>Audio</span></a>
-        </nav>
-        <a className="rail-help" href="#help-center" aria-label="Help">?</a>
-        <span className="rail-bottom-mark">✳</span>
-      </aside>
-
-      <div className="studio-main">
-        <header className="studio-topbar" id="project">
-          <div className="project-identity"><span className="project-back">‹</span><div><small>CUTLINE CREATIVE STUDIO</small><b>Untitled project</b></div><button type="button" className="project-rename" aria-label="Project options">⌄</button></div>
-          <nav className="studio-editor-nav" aria-label="Main editor navigation"><a href="#motion">Video editor</a><a href="#photo-editor">Photo editor</a><a href="#points">Points store</a><a href="#templates">Templates</a></nav>
-          <div className="topbar-status"><span className="save-indicator"><i/> Local editing</span><a href="#preview" className="topbar-quiet">▷ Preview</a><button type="button" className="topbar-quiet" onClick={() => { if (navigator.share) void navigator.share({ title: "Cutline Studio", url: location.href }); else void navigator.clipboard?.writeText(location.href); }}>♧ Share</button><SignedOut><SignInButton mode="modal"><button className="topbar-signin">Sign in</button></SignInButton></SignedOut><SignedIn><UserButton/></SignedIn></div>
-        </header>
-
-        <section className="editor-workspace" aria-label="Video editing workspace">
-          <aside className="project-tools-panel">
-            <div className="panel-title-row"><b>Project tools</b><span>▦</span></div>
-            <label className="tool-search"><span>⌕</span><input placeholder="Search tools and filters" aria-label="Search tools"/></label>
-            <div className="tool-filter-tabs"><span>All</span><span>Video</span><span>Audio</span><span>Creative</span></div>
-            <div className="project-tool-list">
-              {projectTools.map((tool) => <a href={tool.target} className="project-tool" key={tool.name}><i>{tool.icon}</i><span><b>{tool.name}</b><small>{tool.hint}</small></span><em>＋</em></a>)}
-            </div>
-            <div className="tool-panel-tip"><span>✦ QUICK TIP</span><p>Your media stays on your device while you edit. Add clips and audio to build your project.</p></div>
-          </aside>
-
-          <div className="editor-center-column">
-            <div className="canvas-toolbar"><span>33% <i>⌄</i></span><span>◉ &nbsp; Adjust</span><b>Preview canvas</b><span>HD <i>⌄</i></span></div>
-            <div id="preview"><VideoStudioLauncher/></div>
-          </div>
-
-          <aside className="ai-generator-panel" id="ai-tools">
-            <div className="ai-panel-heading"><span>✦</span><div><b>Creative Assistant</b><small>Captions, ideas & editing help</small></div><i>●</i></div>
-            <Assistant embedded/>
-            <div className="ai-panel-foot"><span>✧</span><p>Describe your goal and get help with captions, hooks, prompts and editing ideas.</p></div>
-          </aside>
-        </section>
-
-
-        <section className="creative-discovery" id="templates">
-          <div className="creative-discovery-head"><div><small>THE CUTLINE TOOLKIT</small><h2>Make something <span>stand out.</span></h2><p>Jump into the tools you need, from quick social edits to layered video projects.</p></div><span className="discovery-live"><i/> CREATIVE MODE</span></div>
-          <div className="creative-tool-grid">
-            <a href="#photo-editor"><i>✧</i><b>Photo retouch</b><small>Backgrounds, colour, cleanup and image adjustments</small><em>Open photo studio ↗</em></a>
-            <a href="#motion"><i>▣</i><b>Video studio</b><small>Build a sequence with clips, titles and transitions</small><em>Open video studio ↗</em></a>
-            <a href="#audio-tools"><i>♫</i><b>Audio & sound</b><small>Add music, voice and sound layers to your edit</small><em>Explore audio ↗</em></a>
-            <a href="#caption-tools"><i>T</i><b>Captions & titles</b><small>Give your videos a clear, polished finish</small><em>Explore text tools ↗</em></a>
-            <a href="#effect-tools"><i>◉</i><b>Looks & effects</b><small>Shape the mood with visual treatments</small><em>Explore effects ↗</em></a>
-            <a href="#ai-tools"><i>✦</i><b>AI creative assistant</b><small>Get ideas, prompts and help with your next edit</small><em>Ask Cutline ↗</em></a>
-          </div>
-          <div className="creative-template-row"><div><small>QUICK START IDEAS</small><b>Choose a format to start creating</b></div><a href="#photo-editor"><span className="template-tile template-story">9:16</span><b>Social story</b><small>Portrait layout</small></a><a href="#photo-editor"><span className="template-tile template-cover">1:1</span><b>Post & cover</b><small>Square layout</small></a><a href="#motion"><span className="template-tile template-video">16:9</span><b>Video project</b><small>Wide layout</small></a></div>
-        </section>
-\n        <section className="photo-workspace-section photo-workspace-open" id="photo-editor">
-          <div className="photo-workspace-heading"><div><small>PHOTO & DESIGN STUDIO</small><h2>Photo editor</h2><p>Retouch photos, remove backgrounds, build designs and export your work.</p></div><span>✦ PHOTO STUDIO</span></div>
-          <div className="photo-workspace-inner" id="studio"><Studio/></div>
-        </section>
-
-        <footer className="studio-footer" id="help-center"><span>CUTLINE STUDIO <i>●</i> YOUR CREATIVE WORKSPACE</span><span>Need a hand? <a href="#ai-tools">Ask Cutline ↗</a></span></footer>
-      </div>
-    </main>
-  );
-}
+import Link from "next/link";
+import Image from "next/image";
+import SiteNav from "@/components/SiteNav";
+import {ArrowRight,ArrowUpRight,AudioLines,Captions,Clapperboard,Image as ImageIcon,Layers3,WandSparkles,Play,ShieldCheck,Zap,Check,Scissors} from "lucide-react";
+const tools=[{icon:ImageIcon,title:"Photo retouch",copy:"Clean up images, remove backgrounds and refine every detail.",href:"/photo-editor"},{icon:Clapperboard,title:"Video studio",copy:"Build polished clips with a simple, browser-based timeline.",href:"/video-editor"},{icon:AudioLines,title:"Audio",copy:"Bring your edits to life with music and sound layers.",href:"/video-editor"},{icon:Captions,title:"Captions",copy:"Add clear titles and subtitles that fit your story.",href:"/video-editor"},{icon:Layers3,title:"Effects",copy:"Fine-tune colour, atmosphere and visual style.",href:"/photo-editor"},{icon:WandSparkles,title:"AI assistant",copy:"Get useful prompts, creative direction and editing advice.",href:"/photo-editor"}];
+export default function Home(){return <main className="marketing-page"><SiteNav/>
+<section className="hero-section section-wrap"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/>THE CREATIVE STUDIO FOR EVERYONE</div><h1>Edit photos and videos with AI, <span>right in your browser.</span></h1><p className="hero-subtitle">A thoughtful creative workspace for sharper photos, engaging videos and ideas that move from concept to finished work.</p><div className="hero-actions"><Link className="button button-primary button-large" href="/photo-editor">Start creating <ArrowRight size={18}/></Link><Link className="button button-secondary button-large" href="/video-editor"><Play size={16}/> Explore video editor</Link></div><div className="hero-proof"><span><ShieldCheck size={16}/> No software to install</span><span><Zap size={16}/> Create in your browser</span></div></div>
+<div className="hero-preview" aria-label="Preview of the Cutline editing workspace"><div className="preview-window"><div className="preview-topbar"><div className="window-dots"><i/><i/><i/></div><span>Cutline / Untitled project</span><span className="preview-save"><Check size={12}/> Saved</span></div><div className="preview-app"><aside className="preview-tools"><span className="preview-tool active"><ImageIcon size={17}/></span><span className="preview-tool"><WandSparkles size={17}/></span><span className="preview-tool"><Captions size={17}/></span><span className="preview-tool"><AudioLines size={17}/></span></aside><div className="preview-canvas"><div className="preview-canvas-image"><Image src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1000&auto=format&fit=crop&q=85" alt="Portrait photo preview in Cutline" fill sizes="(max-width: 900px) 90vw, 560px" priority/></div><div className="preview-canvas-label">PORTRAIT / RETOUCH</div></div><aside className="preview-properties"><b>Adjustments</b><span>Exposure <i/></span><span>Contrast <i/></span><span>Temperature <i/></span><div className="preview-ai-chip"><WandSparkles size={13}/> Ask Cutline AI</div></aside></div><div className="preview-footer"><span>Canvas · 100%</span><span>JPG · 2400 × 3200</span></div></div><div className="preview-caption"><span className="caption-check"><Check size={14}/></span><span><b>Your workspace, ready.</b><small>Simple tools. Professional results.</small></span></div></div></section>
+<section className="trust-strip"><div className="section-wrap trust-inner"><span>MADE FOR THE WAY YOU CREATE</span><b>Creators</b><i/><b>Small businesses</b><i/><b>Social teams</b><i/><b>Everyday ideas</b></div></section>
+<section className="features-section section-wrap" id="features"><div className="section-heading"><div><div className="eyebrow">ONE STUDIO, MANY POSSIBILITIES</div><h2>Everything you need to make it <span>stand out.</span></h2></div><p>Move between photo and video workflows without losing focus. Your tools stay clear, close and easy to use.</p></div><div className="feature-grid">{tools.map(({icon:Icon,title,copy,href})=><Link className="feature-card" href={href} key={title}><span className="feature-icon"><Icon size={21} strokeWidth={1.8}/></span><h3>{title}</h3><p>{copy}</p><span className="feature-link">Explore tool <ArrowUpRight size={15}/></span></Link>)}</div></section>
+<section className="workflow-section" id="how-it-works"><div className="section-wrap workflow-inner"><div className="workflow-visual"><div className="workflow-card"><div className="workflow-card-top"><span>YOUR CREATIVE FLOW</span><span>01 — 03</span></div><div className="workflow-step-visual"><span>01</span><div><b>Bring your media</b><small>Upload a photo or start a video project.</small></div><ImageIcon size={20}/></div><div className="workflow-step-visual"><span>02</span><div><b>Make it yours</b><small>Use precise tools and AI-powered guidance.</small></div><WandSparkles size={20}/></div><div className="workflow-step-visual"><span>03</span><div><b>Export and share</b><small>Finish your work and take it anywhere.</small></div><ArrowUpRight size={20}/></div></div></div><div className="workflow-copy"><div className="eyebrow">A SIMPLE CREATIVE WORKFLOW</div><h2>From first idea to <span>final export.</span></h2><p>Cutline keeps the process approachable, whether you're polishing a single image or putting together a complete video.</p><Link className="text-link" href="/photo-editor">Try the workspace <ArrowRight size={16}/></Link></div></div></section>
+<section className="pricing-section section-wrap" id="pricing"><div className="pricing-card"><div><div className="eyebrow">START CREATING</div><h2>Good ideas deserve <span>great tools.</span></h2><p>Explore the studio with free starter usage. Sign in to keep your work and access your account credits.</p></div><div className="pricing-actions"><Link className="button button-primary button-large" href="/photo-editor">Open Cutline <ArrowUpRight size={17}/></Link><small>No installation required</small></div></div></section>
+<section className="faq-section section-wrap"><div className="eyebrow">GOOD TO KNOW</div><h2>Frequently asked questions</h2><div className="faq-grid"><details><summary>Do I need to install anything?</summary><p>No. Cutline runs in a modern web browser, so you can start creating without installing desktop software.</p></details><details><summary>Can I edit photos and videos?</summary><p>Yes. Cutline has separate photo and video workspaces, each designed around the tools for that task.</p></details><details><summary>Do I need an account?</summary><p>You can explore supported starter features without an account. Sign in to access account-based features such as Cutline AI and saved credits.</p></details><details><summary>Are my edits made in the browser?</summary><p>Many editing operations happen locally in your browser. Some AI-powered features send the required media to their processing service.</p></details></div></section>
+<footer className="site-footer"><div className="section-wrap footer-main"><div><Link href="/" className="brand-lockup"><span className="brand-symbol"><Scissors size={18}/></span><span>cutline</span></Link><p>Make something worth sharing.</p></div><div className="footer-links"><div><b>Explore</b><Link href="/photo-editor">Photo editor</Link><Link href="/video-editor">Video editor</Link><Link href="/#features">Features</Link></div><div><b>Company</b><Link href="/about">About</Link><a href="mailto:hello@cutline.app">Contact</a><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link></div><div><b>Social</b><a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram <ArrowUpRight size={13}/></a><a href="https://youtube.com" target="_blank" rel="noreferrer">YouTube <ArrowUpRight size={13}/></a></div></div></div><div className="section-wrap footer-bottom"><span>© {new Date().getFullYear()} Cutline. All rights reserved.</span><span>Made for your next great idea.</span></div></footer></main>}
