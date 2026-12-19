@@ -1,5 +1,5 @@
 export type BlendMode = "normal" | "multiply" | "screen" | "overlay" | "darken" | "lighten" | "color-dodge" | "color-burn" | "hard-light" | "soft-light" | "difference" | "exclusion" | "hue" | "saturation" | "color" | "luminosity";
-export type Adjustments = { exposure:number; brightness:number; contrast:number; saturation:number; temperature:number; tint:number; highlights:number; shadows:number; vibrance:number; vignette:number; grain:number };
+export type Adjustments = { exposure:number; brightness:number; contrast:number; saturation:number; hue:number; gamma:number; levelsBlack:number; levelsWhite:number; temperature:number; tint:number; highlights:number; shadows:number; vibrance:number; vignette:number; grain:number };
 export type LayerMask = { enabled:boolean; inverted:boolean; opacity:number; dataUrl?:string };
 export type LayerBase = { id:string; name:string; visible:boolean; locked:boolean; opacity:number; blendMode:BlendMode; mask?:LayerMask };
 export type ImageLayer = LayerBase & { type:"image"; assetId:string; x:number; y:number; width:number; height:number };
@@ -11,7 +11,7 @@ export type Layer = ImageLayer | TextLayer | ShapeLayer | AdjustmentLayer | Grou
 export type HistoryEntry = { id:string; label:string; at:number; beforeOrder:string[]; afterOrder:string[]; beforeLayers:Record<string,Layer|null>; afterLayers:Record<string,Layer|null>; beforeAdjustments:Adjustments; afterAdjustments:Adjustments };
 export type PhotoProject = { id:string; version:1; name:string; width:number; height:number; layers:Layer[]; adjustments:Adjustments; history:HistoryEntry[]; historyIndex:number; updatedAt:number };
 export type ProjectAsset = { id:string; blob:Blob; mime:string; name:string };
-export const DEFAULT_ADJUSTMENTS:Adjustments = { exposure:0, brightness:100, contrast:100, saturation:100, temperature:0, tint:0, highlights:0, shadows:0, vibrance:0, vignette:0, grain:0 };
+export const DEFAULT_ADJUSTMENTS:Adjustments = { exposure:0, brightness:100, contrast:100, saturation:100, hue:0, gamma:1, levelsBlack:0, levelsWhite:100, temperature:0, tint:0, highlights:0, shadows:0, vibrance:0, vignette:0, grain:0 };
 export const BLEND_MODES:BlendMode[] = ["normal","multiply","screen","overlay","darken","lighten","color-dodge","color-burn","hard-light","soft-light","difference","exclusion","hue","saturation","color","luminosity"];
 export const newId=()=>typeof crypto!=="undefined"&&"randomUUID" in crypto?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 export function makeProject(name:string,width:number,height:number,assetId:string):PhotoProject {
