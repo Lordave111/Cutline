@@ -1765,3 +1765,23 @@ html,body,.marketing-page,.editor-route{
 body{background-color:#0B0D12!important}
 .site-shell,.editor-route-wrap{position:relative;isolation:isolate}
 .studio,.photo-engine>section>div,.photo-engine>aside>div{box-shadow:0 18px 56px rgba(0,0,0,.24),0 0 0 1px rgba(91,91,240,.035)}
+
+
+/* Phase 3.1 — bring the studio to life with restrained motion. */
+@keyframes cutline-drift{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(0,-12px,0) rotate(-1deg)}}
+@keyframes cutline-glow{0%,100%{opacity:.45;filter:blur(22px)}50%{opacity:.9;filter:blur(30px)}}
+@keyframes cutline-sheen{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes cutline-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.welcome-art-card{animation:cutline-drift 8s ease-in-out infinite;transform-origin:center}
+.welcome-art .orb-a,.welcome-art .orb-b{animation:cutline-glow 7s ease-in-out infinite}
+.welcome-art .orb-b{animation-delay:-3.5s}
+.hero-section .hero-copy,.dashboard-welcome .welcome-copy{animation:cutline-enter .75s cubic-bezier(.2,.75,.25,1) both}
+.tool-launch-card{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s}
+.tool-launch-card:hover{transform:translateY(-7px) scale(1.012)}
+.nav-cta,.primary-action,.button-primary,.go{transition:transform .2s,box-shadow .25s,background .25s}
+.nav-cta:hover,.primary-action:hover,.button-primary:hover,.go:hover:not(:disabled){transform:translateY(-2px)}
+.cutline-audio-block{position:relative;overflow:hidden}
+.cutline-audio-block:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);background-size:200% 100%;animation:cutline-sheen 5s linear infinite}
+.video-audio-volume,.video-audio-start{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute,#aab4ad)}
+.video-audio-start input{width:66px;min-width:0}
+@media(prefers-reduced-motion:reduce){.welcome-art-card,.welcome-art .orb-a,.welcome-art .orb-b,.hero-section .hero-copy,.dashboard-welcome .welcome-copy,.cutline-audio-block:after{animation:none!important}.tool-launch-card,.nav-cta,.primary-action,.button-primary,.go{transition:none!important}}
